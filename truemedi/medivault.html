@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVault — Secure Health Records</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .vault-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-default);
+            padding: var(--space-xl) 0;
+            margin-bottom: var(--space-xl);
+        }
+
+        .vault-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--space-xl);
+        }
+
+        @media (max-width: 768px) {
+            .vault-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .doc-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
+            margin-bottom: var(--space-sm);
+            transition: border-color 0.2s;
+        }
+
+        .doc-card:hover {
+            border-color: var(--cyan);
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: rgba(0, 207, 255, 0.02);
+        }
+
+        .drop-zone:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 207, 255, 0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <span class="logo-icon">+</span>
+            TrueMedi
+        </a>
+        <ul class="nav-links">
+            <li><a href="hospitals.html">Find Hospitals</a></li>
+            <li><a href="ambulance.html">Ambulance</a></li>
+            <li><a href="medivault.html" class="active">MediVault</a></li>
+            <li><a href="impact.html">Impact</a></li>
+        </ul>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            System Live
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- HEADER -->
+    <header class="vault-header">
+        <div class="container">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 style="font-size: 2rem; margin-bottom: var(--space-xs);">MediVault</h1>
+                    <p class="text-secondary">Secure storage for your critical health data.</p>
+                </div>
+                <button onclick="logout()" class="btn btn-outline btn-sm">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="container" style="padding-bottom: var(--space-3xl);">
+
+        <!-- Auth Check Warning (Hidden by default, shown if JS detects no login) -->
+        <div id="authWarning" style="display: none; text-align: center; padding: 50px;">
+            <h2>Creating Secure Session...</h2>
+            <p>Redirecting to login...</p>
+        </div>
+
+        <div id="vaultContent" class="vault-grid" style="display: none;">
+
+            <!-- LEFT: Core Profile -->
+            <div>
+                <div class="card">
+                    <h3 style="margin-bottom: var(--space-lg);">Personal Profile</h3>
+                    <form id="profileForm" onsubmit="saveProfile(event)">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="vaultName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" id="vaultAge" class="form-input" style="width: 80px;">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Group</label>
+                            <select id="vaultBlood" class="form-input">
+                                <option value="">Select...</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Emergency Contact</label>
+                            <input type="tel" id="vaultPhone" class="form-input" placeholder="Phone Number">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-top: var(--space-lg); border-color: var(--amber);">
+                    <h4 style="color: var(--amber); margin-bottom: var(--space-md);">⚠️ Critical Medical Alerts</h4>
+                    <textarea id="vaultConditions" class="form-input" rows="4"
+                        placeholder="List allergies, chronic conditions (e.g., Diabetes, Asthma), or regular medications here..."></textarea>
+                    <button onclick="saveConditions()" class="btn btn-outline btn-sm btn-full"
+                        style="margin-top: var(--space-sm);">Update Alerts</button>
+                </div>
+            </div>
+
+            <!-- RIGHT: Documents -->
+            <div>
+                <div class="card">
+                    <div class="flex justify-between items-center" style="margin-bottom: var(--space-lg);">
+                        <h3>Medical Documents</h3>
+                        <span class="text-secondary" style="font-size: 0.85rem;">Encrypted & Ready to Share</span>
+                    </div>
+
+                    <!-- Upload Zone -->
+                    <div class="drop-zone" onclick="triggerUpload()">
+                        <div style="font-size: 2rem; margin-bottom: var(--space-sm);">📂</div>
+                        <p><strong>Click to Upload</strong> or drag files here</p>
+                        <p class="text-secondary" style="font-size: 0.8rem;">Supports PDF, JPG, PNG (Max 10MB)</p>
+                    </div>
+                    <input type="file" id="fileInput" style="display: none;" onchange="handleFileUpload(this)">
+
+                    <!-- Document List -->
+                    <h4
+                        style="margin: var(--space-xl) 0 var(--space-md); font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">
+                        Your Vault</h4>
+                    <div id="documentList">
+                        <!-- Simulated Doc -->
+                        <div class="doc-card">
+                            <div class="flex items-center gap-md">
+                                <div style="font-size: 1.2rem;">📄</div>
+                                <div>
+                                    <div style="font-weight: 600;">Welcome Guide.pdf</div>
+                                    <div class="text-secondary" style="font-size: 0.75rem;">Added today</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-ghost btn-sm">View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sync Stat -->
+                <div class="card"
+                    style="margin-top: var(--space-lg); background: linear-gradient(135deg, rgba(0,207,255,0.1), transparent);">
+                    <h3>🏥 Hospital Sync Active</h3>
+                    <p class="text-secondary" style="margin-bottom: var(--space-md);">Your profile and documents will be
+                        automatically shared with hospitals when you book an admission through TrueMedi.</p>
+                    <div class="flex items-center gap-sm" style="font-size: 0.9rem; color: var(--green);">
+                        <span>●</span> Instant Access Enabled
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/medivault.js"></script>
+</body>
+
+</html>

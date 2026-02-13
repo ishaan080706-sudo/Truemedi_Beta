@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — TrueMedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        /* --- Modal Overlay --- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            transform: translateY(20px) scale(0.97);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        /* --- Phone OTP Modal --- */
+        .phone-step {
+            display: block;
+        }
+
+        .phone-step.hidden {
+            display: none;
+        }
+
+        .otp-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: var(--space-xl) 0;
+        }
+
+        .otp-input {
+            width: 48px;
+            height: 56px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            background: var(--bg-surface);
+            border: 2px solid var(--border-default);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
+        }
+
+        .otp-input.filled {
+            border-color: var(--green);
+        }
+
+        .phone-timer {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .phone-timer .resend-link {
+            color: var(--cyan);
+            cursor: pointer;
+            display: none;
+        }
+
+        .phone-timer .resend-link.active {
+            display: inline;
+        }
+
+        .phone-verified {
+            display: none;
+            text-align: center;
+            padding: var(--space-xl) 0;
+        }
+
+        .phone-verified.active {
+            display: block;
+        }
+
+        .verified-check {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(0, 230, 118, 0.12);
+            border: 2px solid var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto var(--space-lg);
+            font-size: 2rem;
+            animation: pop-in 0.4s ease;
+        }
+
+        @keyframes pop-in {
+            0% {
+                transform: scale(0);
+            }
+
+            60% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* --- Loading spinner --- */
+        .spinner-anim {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-default);
+            border-top-color: #4285F4;
+            border-radius: 50%;
+            animation: modal-spin 0.8s linear infinite;
+            margin: 0 auto var(--space-md);
+        }
+
+        @keyframes modal-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- Google loading state --- */
+        .google-loading {
+            display: none;
+            text-align: center;
+            padding: var(--space-2xl) 0;
+        }
+
+        .google-loading.active {
+            display: block;
+        }
+
+        /* --- Config warning banner --- */
+        .config-banner {
+            background: rgba(255, 184, 0, 0.08);
+            border: 1px solid rgba(255, 184, 0, 0.3);
+            border-radius: var(--radius-md);
+            padding: var(--space-md) var(--space-lg);
+            margin-bottom: var(--space-xl);
+            font-size: 0.85rem;
+            color: var(--amber);
+            display: none;
+        }
+
+        .config-banner.visible {
+            display: block;
+        }
+
+        /* --- User info bar (shown when logged in) --- */
+        .user-bar {
+            display: none;
+            padding: var(--space-md) var(--space-lg);
+            background: rgba(0, 230, 118, 0.06);
+            border: 1px solid rgba(0, 230, 118, 0.2);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-lg);
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .user-bar.visible {
+            display: flex;
+        }
+
+        .user-bar-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #000;
+            overflow: hidden;
+        }
+
+        .user-bar-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-split">
+        <!-- LEFT: Branding -->
+        <div class="login-branding">
+            <div style="position: relative; z-index: 2; text-align: center;">
+                <a href="index.html" class="nav-logo"
+                    style="font-size: 2rem; margin-bottom: var(--space-xl); justify-content: center;">
+                    <span class="logo-icon" style="width: 48px; height: 48px; font-size: 1.8rem;">+</span>
+                    TrueMedi
+                </a>
+                <h2 style="margin-top: var(--space-xl); font-size: 1.8rem;">Find Beds.<br>Save Lives.</h2>
+                <p class="text-secondary" style="margin-top: var(--space-md); max-width: 300px;">Real-time hospital
+                    bed availability, emergency routing, and community-driven healthcare data for Chennai.</p>
+
+                <!-- Animated stats -->
+                <div
+                    style="margin-top: var(--space-3xl); display: flex; gap: var(--space-xl); justify-content: center;">
+                    <div style="text-align: center;">
+                        <div class="mono" style="font-size: 1.5rem; color: var(--cyan); font-weight: 700;">47</div>
+                        <div class="text-muted"
+                            style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;">Hospitals
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="mono" style="font-size: 1.5rem; color: var(--green); font-weight: 700;">3,200+</div>
+                        <div class="text-muted"
+                            style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;">Beds Tracked
+                        </div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="mono" style="font-size: 1.5rem; color: var(--red); font-weight: 700;">4.2 min</div>
+                        <div class="text-muted"
+                            style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;">Avg Route
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data stream -->
+                <div
+                    style="margin-top: var(--space-2xl); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-muted); text-align: left; max-width: 320px; opacity: 0.4;">
+                    <div class="stream-line">[SYS] Hospital network active ........... OK</div>
+                    <div class="stream-line">[SYS] Emergency routing online .......... OK</div>
+                    <div class="stream-line">[SYS] Community reports syncing ......... OK</div>
+                    <div class="stream-line">[SYS] 47 hospitals reporting ............ ●</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Login Form -->
+        <div class="login-form-panel">
+            <div class="login-form">
+
+                <!-- Config warning (shown if Firebase not configured) -->
+                <div class="config-banner" id="configBanner">
+                    ⚠️ <strong>Firebase not configured.</strong> Open <code>js/firebase-config.js</code> and add your
+                    Firebase credentials. See <code>FIREBASE_SETUP.md</code> for instructions.
+                </div>
+
+                <!-- User already logged in bar -->
+                <div class="user-bar" id="userBar">
+                    <div class="user-bar-avatar" id="userAvatar">?</div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600;" id="userName">Logged in</div>
+                        <div class="text-muted" style="font-size: 0.8rem;" id="userEmail"></div>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="logoutUser()">Logout</button>
+                </div>
+
+                <h3 style="margin-bottom: var(--space-xs);" id="loginTitle">Welcome Back</h3>
+                <p class="text-secondary" style="margin-bottom: var(--space-2xl); font-size: 0.9rem;"
+                    id="loginSubtitle">Sign in to access your <strong>MediVault</strong> health records and manage
+                    bookings.</p>
+
+                <form id="userLoginForm">
+                    <div class="form-group">
+                        <label class="form-label" for="username">Email Address</label>
+                        <input type="email" id="username" class="form-input" placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="userPassword">Password</label>
+                        <input type="password" id="userPassword" class="form-input" placeholder="Enter password"
+                            required>
+                    </div>
+
+                    <div class="flex justify-between items-center"
+                        style="margin-bottom: var(--space-lg); font-size: 0.85rem;">
+                        <label
+                            style="display: flex; align-items: center; gap: 6px; color: var(--text-secondary); cursor: pointer;">
+                            <input type="checkbox" id="rememberMe" style="accent-color: var(--cyan);"> Remember me
+                        </label>
+                        <a href="#" style="color: var(--cyan); font-size: 0.85rem;"
+                            onclick="resetPassword(event)">Forgot password?</a>
+                    </div>
+
+                    <div id="userLoginError" class="error-message">
+                        ⚠ Invalid credentials. Please try again.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full"
+                        style="margin-top: var(--space-sm); padding: 16px;">
+                        Sign In
+                    </button>
+
+                    <!-- Divider -->
+                    <div style="display: flex; align-items: center; gap: var(--space-md); margin: var(--space-xl) 0;">
+                        <hr style="flex: 1; border-color: var(--border-default);">
+                        <span class="text-muted" style="font-size: 0.8rem;">or continue with</span>
+                        <hr style="flex: 1; border-color: var(--border-default);">
+                    </div>
+
+                    <!-- Social Login Buttons -->
+                    <div style="display: flex; gap: var(--space-sm);">
+                        <button type="button" class="btn btn-outline btn-full social-btn" id="googleLoginBtn"
+                            onclick="googleLogin()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="flex-shrink: 0;">
+                                <path
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"
+                                    fill="#4285F4" />
+                                <path
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                                    fill="#34A853" />
+                                <path
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                                    fill="#FBBC05" />
+                                <path
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                                    fill="#EA4335" />
+                            </svg>
+                            Sign in with Google
+                        </button>
+                        <button type="button" class="btn btn-outline btn-full social-btn" id="phoneLoginBtn"
+                            onclick="openPhoneModal()">
+                            📱 Phone OTP
+                        </button>
+                    </div>
+
+                    <p class="text-muted" style="margin-top: var(--space-xl); text-align: center; font-size: 0.8rem;">
+                        Don't have an account? <a href="#" style="color: var(--cyan);" onclick="showSignup(event)">Sign
+                            up</a>
+                    </p>
+                </form>
+
+                <!-- SIGNUP FORM (hidden by default) -->
+                <form id="signupForm" style="display: none;">
+                    <div class="form-group">
+                        <label class="form-label" for="signupName">Full Name</label>
+                        <input type="text" id="signupName" class="form-input" placeholder="Arjun R." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" class="form-input" placeholder="you@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" class="form-input" placeholder="Min 6 characters"
+                            required>
+                    </div>
+
+                    <div id="signupError" class="error-message">
+                        ⚠ Please fill all fields correctly.
+                    </div>
+
+                    <div id="signupSuccess"
+                        style="display: none; padding: var(--space-md); background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.3); border-radius: var(--radius-md); color: var(--green); font-size: 0.9rem; text-align: center; margin-bottom: var(--space-md);">
+                        ✅ Account created! Redirecting...
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full"
+                        style="margin-top: var(--space-sm); padding: 16px;">
+                        Create Account
+                    </button>
+
+                    <p class="text-muted" style="margin-top: var(--space-xl); text-align: center; font-size: 0.8rem;">
+                        Already have an account? <a href="#" style="color: var(--cyan);" onclick="showLogin(event)">Sign
+                            in</a>
+                    </p>
+                </form>
+
+                <div style="margin-top: var(--space-xl); text-align: center;">
+                    <a href="admin.html" class="text-muted" style="font-size: 0.8rem;">Hospital Admin? Login here →</a>
+                </div>
+
+                <div style="margin-top: var(--space-md); text-align: center;">
+                    <a href="index.html" class="btn btn-ghost">← Back to TrueMedi</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PHONE OTP MODAL -->
+    <div class="modal-overlay" id="phoneModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closePhoneModal()">&times;</button>
+
+            <!-- Step 1: Enter Phone -->
+            <div class="phone-step" id="phoneStep1">
+                <div style="text-align: center; margin-bottom: var(--space-xl);">
+                    <div style="font-size: 2.5rem; margin-bottom: var(--space-md);">📱</div>
+                    <h3 style="margin-bottom: 4px;">Phone Login</h3>
+                    <p class="text-muted" style="font-size: 0.85rem;">We'll send a real SMS to verify your number</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number (with country code)</label>
+                    <input type="tel" id="phoneInput" class="form-input" placeholder="+91 98765 43210"
+                        style="font-size: 1.1rem; letter-spacing: 1px;">
+                </div>
+                <div id="phoneError" class="error-message">⚠ Please enter a valid phone number with country code (e.g.
+                    +91...).</div>
+
+                <!-- reCAPTCHA container (Firebase requires this) -->
+                <div id="recaptcha-container"
+                    style="margin: var(--space-md) 0; display: flex; justify-content: center;"></div>
+
+                <button class="btn btn-primary btn-full" style="padding: 14px; margin-top: var(--space-sm);"
+                    id="sendOtpBtn" onclick="sendOTP()">Send OTP</button>
+            </div>
+
+            <!-- Step 2: Enter OTP -->
+            <div class="phone-step hidden" id="phoneStep2">
+                <div style="text-align: center; margin-bottom: var(--space-lg);">
+                    <div style="font-size: 2.5rem; margin-bottom: var(--space-md);">🔐</div>
+                    <h3 style="margin-bottom: 4px;">Enter OTP</h3>
+                    <p class="text-muted" style="font-size: 0.85rem;">SMS sent to <strong id="otpSentTo"></strong></p>
+                </div>
+                <div class="otp-inputs">
+                    <input type="text" class="otp-input" maxlength="1" data-index="0">
+                    <input type="text" class="otp-input" maxlength="1" data-index="1">
+                    <input type="text" class="otp-input" maxlength="1" data-index="2">
+                    <input type="text" class="otp-input" maxlength="1" data-index="3">
+                    <input type="text" class="otp-input" maxlength="1" data-index="4">
+                    <input type="text" class="otp-input" maxlength="1" data-index="5">
+                </div>
+                <div id="otpError" class="error-message">⚠ Incorrect OTP. Try again.</div>
+                <button class="btn btn-primary btn-full" style="padding: 14px;" id="verifyOtpBtn"
+                    onclick="verifyOTP()">Verify & Sign In</button>
+                <div class="phone-timer" style="margin-top: var(--space-lg);">
+                    <span id="timerText">Resend in <strong id="countdown">30</strong>s</span>
+                    <a class="resend-link" id="resendLink" onclick="resendOTP()">Resend OTP</a>
+                </div>
+                <a style="display: block; text-align: center; margin-top: var(--space-md); color: var(--text-muted); font-size: 0.8rem; cursor: pointer;"
+                    onclick="backToPhone()">← Change number</a>
+            </div>
+
+            <!-- Step 3: Verified -->
+            <div class="phone-verified" id="phoneStep3">
+                <div class="verified-check">✓</div>
+                <h3 style="margin-bottom: 4px;">Verified!</h3>
+                <p class="text-muted" style="font-size: 0.9rem;">Signing you in...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE LOADING MODAL -->
+    <div class="modal-overlay" id="googleLoadingModal">
+        <div class="modal-box" style="text-align: center; padding: var(--space-3xl);">
+            <div class="spinner-anim"></div>
+            <p style="font-weight: 600; margin-bottom: 4px;" id="googleStatus">Connecting to Google...</p>
+            <p class="text-muted" style="font-size: 0.85rem;" id="googleStatusSub">A popup window will open for sign-in
+            </p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (v9 compat mode via CDN) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+    <!-- Firebase Config -->
+    <script src="js/firebase-config.js"></script>
+
+    <script>
+        // =====================================================
+        // FIREBASE INITIALIZATION
+        // =====================================================
+        let firebaseReady = false;
+        let auth = null;
+        let confirmationResult = null;
+
+        try {
+            if (typeof firebaseConfig !== 'undefined' && firebaseConfig.apiKey && firebaseConfig.apiKey !== 'YOUR_API_KEY_HERE') {
+                firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                firebaseReady = true;
+
+                // Check if user is already logged in
+                auth.onAuthStateChanged((user) => {
+                    if (user) {
+                        showLoggedInState(user);
+                    }
+                });
+            } else {
+                document.getElementById('configBanner').classList.add('visible');
+            }
+        } catch (e) {
+            console.error('Firebase init error:', e);
+            document.getElementById('configBanner').classList.add('visible');
+        }
+
+        // =====================================================
+        // GOOGLE SIGN-IN (Real Firebase OAuth)
+        // =====================================================
+        async function googleLogin() {
+            if (!firebaseReady) {
+                alert('⚠️ Firebase not configured!\n\n1. Open js/firebase-config.js\n2. Add your Firebase project credentials\n3. See FIREBASE_SETUP.md for step-by-step instructions');
+                return;
+            }
+
+            const modal = document.getElementById('googleLoadingModal');
+            modal.classList.add('active');
+            document.getElementById('googleStatus').textContent = 'Connecting to Google...';
+            document.getElementById('googleStatusSub').textContent = 'A popup window will open for sign-in';
+
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                provider.addScope('email');
+                provider.addScope('profile');
+
+                const result = await auth.signInWithPopup(provider);
+                const user = result.user;
+
+                document.getElementById('googleStatus').textContent = 'Welcome, ' + user.displayName + '!';
+                document.getElementById('googleStatusSub').textContent = user.email;
+
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                    localStorage.setItem('truemedi_user', JSON.stringify({ name: user.displayName, email: user.email }));
+                    window.location.href = 'medivault.html';
+                }, 1200);
+
+            } catch (error) {
+                modal.classList.remove('active');
+                if (error.code === 'auth/popup-closed-by-user') {
+                    // User closed popup, do nothing
+                } else if (error.code === 'auth/cancelled-popup-request') {
+                    // Another popup is already open
+                } else {
+                    const errEl = document.getElementById('userLoginError');
+                    errEl.textContent = '⚠ Google Sign-In failed: ' + error.message;
+                    errEl.classList.add('visible');
+                }
+            }
+        }
+
+        // =====================================================
+        // PHONE OTP (Real Firebase SMS Verification)
+        // =====================================================
+        function openPhoneModal() {
+            if (!firebaseReady) {
+                alert('⚠️ Firebase not configured!\n\n1. Open js/firebase-config.js\n2. Add your Firebase project credentials\n3. See FIREBASE_SETUP.md for step-by-step instructions');
+                return;
+            }
+            document.getElementById('phoneModal').classList.add('active');
+            setupRecaptcha();
+        }
+
+        function setupRecaptcha() {
+            if (window.recaptchaVerifier) return;
+            window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+                'size': 'normal',
+                'callback': () => {
+                    document.getElementById('sendOtpBtn').disabled = false;
+                },
+                'expired-callback': () => {
+                    document.getElementById('sendOtpBtn').disabled = true;
+                }
+            });
+            window.recaptchaVerifier.render();
+        }
+
+        async function sendOTP() {
+            const phone = document.getElementById('phoneInput').value.trim();
+
+            // Validate: must start with + and have at least 10 digits
+            if (!phone.match(/^\+\d{10,15}$/)) {
+                document.getElementById('phoneError').classList.add('visible');
+                document.getElementById('phoneInput').classList.add('error');
+                setTimeout(() => document.getElementById('phoneInput').classList.remove('error'), 500);
+                return;
+            }
+
+            document.getElementById('phoneError').classList.remove('visible');
+            const btn = document.getElementById('sendOtpBtn');
+            btn.textContent = '⏳ Sending SMS...';
+            btn.disabled = true;
+
+            try {
+                confirmationResult = await auth.signInWithPhoneNumber(phone, window.recaptchaVerifier);
+                document.getElementById('otpSentTo').textContent = phone;
+                document.getElementById('phoneStep1').classList.add('hidden');
+                document.getElementById('phoneStep2').classList.remove('hidden');
+                document.querySelector('.otp-input[data-index="0"]').focus();
+                startTimer();
+            } catch (error) {
+                btn.textContent = 'Send OTP';
+                btn.disabled = false;
+                document.getElementById('phoneError').textContent = '⚠ ' + error.message;
+                document.getElementById('phoneError').classList.add('visible');
+
+                // Reset reCAPTCHA on error
+                if (window.recaptchaVerifier) {
+                    window.recaptchaVerifier.clear();
+                    window.recaptchaVerifier = null;
+                }
+                setupRecaptcha();
+            }
+        }
+
+        async function verifyOTP() {
+            const digits = [...document.querySelectorAll('.otp-input')].map(i => i.value).join('');
+            if (digits.length < 6) {
+                document.getElementById('otpError').classList.add('visible');
+                return;
+            }
+
+            document.getElementById('otpError').classList.remove('visible');
+            const btn = document.getElementById('verifyOtpBtn');
+            btn.textContent = '⏳ Verifying...';
+            btn.disabled = true;
+
+            try {
+                await confirmationResult.confirm(digits);
+                // Success!
+                document.getElementById('phoneStep2').classList.add('hidden');
+                document.getElementById('phoneStep3').classList.add('active');
+                if (window.otpTimer) clearInterval(window.otpTimer);
+
+                setTimeout(() => {
+                    document.getElementById('phoneModal').classList.remove('active');
+                    localStorage.setItem('truemedi_user', JSON.stringify({ phone: document.getElementById('phoneInput').value, name: 'User' }));
+                    window.location.href = 'medivault.html';
+                }, 1500);
+            } catch (error) {
+                btn.textContent = 'Verify & Sign In';
+                btn.disabled = false;
+                document.getElementById('otpError').textContent = '⚠ Invalid OTP. Please check and try again.';
+                document.getElementById('otpError').classList.add('visible');
+            }
+        }
+
+        // =====================================================
+        // EMAIL/PASSWORD SIGN-IN (Real Firebase Auth)
+        // =====================================================
+        document.getElementById('userLoginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const email = document.getElementById('username').value;
+            const password = document.getElementById('userPassword').value;
+            const error = document.getElementById('userLoginError');
+
+            if (!email || !password) {
+                document.getElementById('username').classList.add('error');
+                document.getElementById('userPassword').classList.add('error');
+                error.classList.add('visible');
+                setTimeout(() => {
+                    document.getElementById('username').classList.remove('error');
+                    document.getElementById('userPassword').classList.remove('error');
+                }, 500);
+                return;
+            }
+
+            if (!firebaseReady) {
+                alert('⚠️ Firebase not configured! See FIREBASE_SETUP.md');
+                return;
+            }
+
+            const btn = this.querySelector('button[type="submit"]');
+            btn.textContent = '⏳ Signing in...';
+            btn.disabled = true;
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                localStorage.setItem('truemedi_user', JSON.stringify({ email: email, name: email.split('@')[0] }));
+                window.location.href = 'medivault.html';
+            } catch (err) {
+                btn.textContent = 'Sign In';
+                btn.disabled = false;
+                let msg = '⚠ ';
+                switch (err.code) {
+                    case 'auth/invalid-credential':
+                    case 'auth/wrong-password':
+                        msg += 'Incorrect email or password.'; break;
+                    case 'auth/user-not-found':
+                        msg += 'No account found with this email. Sign up first!'; break;
+                    case 'auth/too-many-requests':
+                        msg += 'Too many attempts. Try again later.'; break;
+                    default:
+                        msg += err.message;
+                }
+                error.textContent = msg;
+                error.classList.add('visible');
+            }
+        });
+
+        // =====================================================
+        // SIGNUP (Real Firebase Create Account)
+        // =====================================================
+        document.getElementById('signupForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const error = document.getElementById('signupError');
+            const success = document.getElementById('signupSuccess');
+
+            if (!name || !email || password.length < 6) {
+                document.querySelectorAll('#signupForm .form-input').forEach(i => i.classList.add('error'));
+                error.textContent = '⚠ Password must be at least 6 characters.';
+                error.classList.add('visible');
+                setTimeout(() => {
+                    document.querySelectorAll('#signupForm .form-input').forEach(i => i.classList.remove('error'));
+                }, 500);
+                return;
+            }
+
+            if (!firebaseReady) {
+                alert('⚠️ Firebase not configured! See FIREBASE_SETUP.md');
+                return;
+            }
+
+            const btn = this.querySelector('button[type="submit"]');
+            btn.textContent = '⏳ Creating account...';
+            btn.disabled = true;
+
+            try {
+                const cred = await auth.createUserWithEmailAndPassword(email, password);
+                await cred.user.updateProfile({ displayName: name });
+                success.style.display = 'block';
+                setTimeout(() => {
+                    window.location.href = 'hospitals.html';
+                }, 1200);
+            } catch (err) {
+                btn.textContent = 'Create Account';
+                btn.disabled = false;
+                let msg = '⚠ ';
+                switch (err.code) {
+                    case 'auth/email-already-in-use':
+                        msg += 'This email is already registered. Try signing in.'; break;
+                    case 'auth/weak-password':
+                        msg += 'Password is too weak. Use at least 6 characters.'; break;
+                    default:
+                        msg += err.message;
+                }
+                error.textContent = msg;
+                error.classList.add('visible');
+            }
+        });
+
+        // =====================================================
+        // PASSWORD RESET
+        // =====================================================
+        async function resetPassword(e) {
+            e.preventDefault();
+            const email = document.getElementById('username').value;
+            if (!email) {
+                alert('Enter your email address first, then click "Forgot password?"');
+                document.getElementById('username').focus();
+                return;
+            }
+            if (!firebaseReady) { alert('Firebase not configured!'); return; }
+
+            try {
+                await auth.sendPasswordResetEmail(email);
+                alert('✅ Password reset email sent to ' + email + '\nCheck your inbox.');
+            } catch (err) {
+                alert('⚠ ' + err.message);
+            }
+        }
+
+        // =====================================================
+        // LOGOUT
+        // =====================================================
+        async function logoutUser() {
+            if (auth) await auth.signOut();
+            document.getElementById('userBar').classList.remove('visible');
+            document.getElementById('userLoginForm').style.display = '';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginTitle').textContent = 'Welcome Back';
+            document.getElementById('loginSubtitle').textContent = 'Sign in to report bed availability, earn contribution points, and help your community.';
+            // Show the admin & back links again
+            document.querySelectorAll('.login-form > div:last-child, .login-form > div:nth-last-child(2)').forEach(el => el.style.display = '');
+        }
+
+        // =====================================================
+        // SHOW LOGGED IN STATE
+        // =====================================================
+        function showLoggedInState(user) {
+            const bar = document.getElementById('userBar');
+            const avatar = document.getElementById('userAvatar');
+            const nameEl = document.getElementById('userName');
+            const emailEl = document.getElementById('userEmail');
+
+            if (user.photoURL) {
+                avatar.innerHTML = '<img src="' + user.photoURL + '" alt="">';
+            } else {
+                avatar.textContent = (user.displayName || user.email || '?').charAt(0).toUpperCase();
+            }
+            nameEl.textContent = user.displayName || 'User';
+            emailEl.textContent = user.email || user.phoneNumber || '';
+            bar.classList.add('visible');
+
+            // Hide ALL login/signup forms — can't login again until logout
+            document.getElementById('userLoginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'none';
+
+            document.getElementById('loginTitle').textContent = 'You\'re logged in!';
+            document.getElementById('loginSubtitle').innerHTML = 'You are signed in as <strong>' + (user.displayName || user.email || user.phoneNumber || 'User') + '</strong>. Logout first to switch accounts.<br><br><a href="hospitals.html" class="btn btn-primary" style="padding: 14px 32px;">Go to Hospital Finder →</a>';
+        }
+
+        // =====================================================
+        // UI HELPERS
+        // =====================================================
+        function showSignup(e) {
+            e.preventDefault();
+            document.getElementById('userLoginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+        function showLogin(e) {
+            e.preventDefault();
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('userLoginForm').style.display = 'block';
+        }
+
+        function closePhoneModal() {
+            document.getElementById('phoneModal').classList.remove('active');
+            // Reset steps
+            document.getElementById('phoneStep1').classList.remove('hidden');
+            document.getElementById('phoneStep2').classList.add('hidden');
+            document.getElementById('phoneStep3').classList.remove('active');
+            document.querySelectorAll('.otp-input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+            document.getElementById('sendOtpBtn').textContent = 'Send OTP';
+            if (window.otpTimer) clearInterval(window.otpTimer);
+            // Reset reCAPTCHA
+            if (window.recaptchaVerifier) {
+                window.recaptchaVerifier.clear();
+                window.recaptchaVerifier = null;
+            }
+        }
+
+        // Close modal on overlay click
+        document.getElementById('phoneModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('phoneModal')) closePhoneModal();
+        });
+
+        // OTP input auto-advance
+        document.querySelectorAll('.otp-input').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const val = e.target.value;
+                if (val && val.length === 1) {
+                    e.target.classList.add('filled');
+                    const next = e.target.nextElementSibling;
+                    if (next && next.classList.contains('otp-input')) next.focus();
+                }
+            });
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value) {
+                    const prev = e.target.previousElementSibling;
+                    if (prev && prev.classList.contains('otp-input')) {
+                        prev.focus(); prev.value = ''; prev.classList.remove('filled');
+                    }
+                }
+            });
+            input.addEventListener('keypress', (e) => { if (!/[0-9]/.test(e.key)) e.preventDefault(); });
+        });
+
+        function startTimer() {
+            let seconds = 30;
+            document.getElementById('countdown').textContent = seconds;
+            document.getElementById('timerText').style.display = 'inline';
+            document.getElementById('resendLink').classList.remove('active');
+            if (window.otpTimer) clearInterval(window.otpTimer);
+            window.otpTimer = setInterval(() => {
+                seconds--;
+                document.getElementById('countdown').textContent = seconds;
+                if (seconds <= 0) {
+                    clearInterval(window.otpTimer);
+                    document.getElementById('timerText').style.display = 'none';
+                    document.getElementById('resendLink').classList.add('active');
+                }
+            }, 1000);
+        }
+
+        function resendOTP() {
+            // Re-send by restarting phone flow
+            closePhoneModal();
+            setTimeout(() => openPhoneModal(), 300);
+        }
+
+        function backToPhone() {
+            document.getElementById('phoneStep2').classList.add('hidden');
+            document.getElementById('phoneStep1').classList.remove('hidden');
+            if (window.otpTimer) clearInterval(window.otpTimer);
+        }
+
+        // Clear errors on input
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('input', () => {
+                input.classList.remove('error');
+                document.querySelectorAll('.error-message').forEach(e => e.classList.remove('visible'));
+            });
+        });
+    </script>
+</body>
+
+</html>

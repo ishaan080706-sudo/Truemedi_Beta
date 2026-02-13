@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambulance Booking — TrueMedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .panic-button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-3xl) var(--space-lg);
+            text-align: center;
+            background: radial-gradient(circle at center, rgba(255, 44, 44, 0.1) 0%, transparent 70%);
+        }
+
+        .panic-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--red);
+            border: 8px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            box-shadow: 0 0 0 0 rgba(255, 44, 44, 0.7);
+            animation: pulse-panic 2s infinite;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .panic-btn:hover {
+            transform: scale(1.05);
+            background: #ff4545;
+        }
+
+        .panic-btn:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulse-panic {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 44, 44, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 40px rgba(255, 44, 44, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(255, 44, 44, 0);
+            }
+        }
+
+        .provider-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-md);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <span class="logo-icon">+</span>
+            TrueMedi
+        </a>
+        <ul class="nav-links">
+            <li><a href="hospitals.html">Find Hospitals</a></li>
+            <li><a href="ambulance.html" class="active">Ambulance</a></li>
+            <li><a href="impact.html">Impact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="admin.html">Admin →</a></li>
+        </ul>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            System Live
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div style="margin-top: 64px; min-height: calc(100vh - 64px);">
+
+        <!-- Hero / Panic Section -->
+        <section class="panic-button-container">
+            <h1 style="font-size: 2.5rem; margin-bottom: var(--space-md);">Emergency Dispatch</h1>
+            <p class="text-secondary" style="margin-bottom: var(--space-xl); max-width: 500px;">
+                Use this for immediate ambulance requests if you don't have a specific hospital in mind. We will route
+                you to the nearest available unit.
+            </p>
+
+            <button class="panic-btn" onclick="openAmbulanceRequest()">
+                <span>🚑</span>
+                <span>Request Now</span>
+            </button>
+
+            <div style="margin-top: var(--space-xl); font-family: 'JetBrains Mono', monospace; color: var(--green);">
+                <span id="nearbyCount">3</span> Ambulances nearby — <span id="minEta">5 min</span> away
+            </div>
+        </section>
+
+        <div class="container" style="padding-bottom: var(--space-3xl);">
+            <div class="flex gap-xl" style="flex-wrap: wrap;">
+
+                <!-- Private Providers -->
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 style="margin-bottom: var(--space-lg);">Private Providers</h3>
+
+                    <div class="provider-card">
+                        <div class="flex items-center gap-md">
+                            <div
+                                style="width: 40px; height: 40px; background: var(--bg-elevated); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                🏥</div>
+                            <div>
+                                <div style="font-weight: 700; font-family: 'Rajdhani', sans-serif;">GVK EMRI (108)</div>
+                                <div class="text-secondary" style="font-size: 0.85rem;">Government Partner • Free</div>
+                            </div>
+                        </div>
+                        <a href="tel:108" class="btn btn-outline btn-sm">📞 Call</a>
+                    </div>
+
+                    <div class="provider-card">
+                        <div class="flex items-center gap-md">
+                            <div
+                                style="width: 40px; height: 40px; background: var(--bg-elevated); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                🚑</div>
+                            <div>
+                                <div style="font-weight: 700; font-family: 'Rajdhani', sans-serif;">StanPlus</div>
+                                <div class="text-secondary" style="font-size: 0.85rem;">Private • Advanced Life Support
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="openAmbulanceRequest()" class="btn btn-primary btn-sm">Request</button>
+                    </div>
+
+                    <div class="provider-card">
+                        <div class="flex items-center gap-md">
+                            <div
+                                style="width: 40px; height: 40px; background: var(--bg-elevated); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                                🚑</div>
+                            <div>
+                                <div style="font-weight: 700; font-family: 'Rajdhani', sans-serif;">Apollo Emergency
+                                </div>
+                                <div class="text-secondary" style="font-size: 0.85rem;">Hospital Fleet • Critical Care
+                                </div>
+                            </div>
+                        </div>
+                        <a href="tel:1066" class="btn btn-outline btn-sm">📞 Call</a>
+                    </div>
+
+                </div>
+
+                <!-- Live Map -->
+                <div style="flex: 1; min-width: 300px;">
+                    <h3 style="margin-bottom: var(--space-lg);">Live Map</h3>
+                    <div id="ambulanceMap"
+                        style="width: 100%; height: 400px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-default);">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/booking.js"></script>
+    <script>
+        // Simple Map Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mock User Location (Chennai)
+            const userLat = 13.0827;
+            const userLng = 80.2707;
+
+            const map = L.map('ambulanceMap').setView([userLat, userLng], 13);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap contributors, © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            // User Marker
+            const userIcon = L.divIcon({
+                className: 'user-marker-icon',
+                html: '<div style="width: 12px; height: 12px; background: var(--cyan); border-radius: 50%; box-shadow: 0 0 0 4px rgba(0, 207, 255, 0.3);"></div>',
+                iconSize: [20, 20]
+            });
+            L.marker([userLat, userLng], { icon: userIcon }).addTo(map).bindPopup("You are here").openPopup();
+
+            // Mock Ambulance Markers
+            const ambulanceIcon = L.divIcon({
+                className: 'ambulance-icon',
+                html: '<div style="font-size: 1.5rem;">🚑</div>',
+                iconSize: [30, 30]
+            });
+
+            const ambulances = [
+                { lat: userLat + 0.01, lng: userLng + 0.01 },
+                { lat: userLat - 0.008, lng: userLng - 0.005 },
+                { lat: userLat + 0.005, lng: userLng - 0.012 }
+            ];
+
+            ambulances.forEach(a => {
+                L.marker([a.lat, a.lng], { icon: ambulanceIcon }).addTo(map);
+            });
+        });
+    </script>
+</body>
+
+</html>

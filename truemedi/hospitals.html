@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Hospitals — TrueMedi</title>
+    <meta name="description"
+        content="Find available hospital beds near you with real-time updates. Filter by ICU, ventilator, and general beds.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Leaflet.js Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #hospitalMap {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+        }
+
+        .map-controls {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .map-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-default);
+            color: var(--text-primary);
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .map-btn:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
+
+        /* Custom Leaflet popup styling */
+        .leaflet-popup-content-wrapper {
+            background: #0b1929 !important;
+            border: 1px solid rgba(0, 207, 255, 0.2) !important;
+            border-radius: 12px !important;
+            color: #e0e6ed !important;
+        }
+
+        .leaflet-popup-tip {
+            background: #0b1929 !important;
+        }
+
+        .leaflet-popup-content {
+            margin: 12px 16px !important;
+            font-family: 'DM Sans', sans-serif !important;
+            font-size: 13px !important;
+        }
+
+        .popup-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 6px;
+        }
+
+        .popup-beds {
+            display: flex;
+            gap: 10px;
+            margin: 8px 0;
+        }
+
+        .popup-bed {
+            text-align: center;
+            padding: 4px 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        .popup-bed .count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .popup-bed .count.green {
+            color: #00e676;
+        }
+
+        .popup-bed .count.amber {
+            color: #ffb800;
+        }
+
+        .popup-bed .count.red {
+            color: #ff2c2c;
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .popup-actions a {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .popup-btn-dir {
+            background: rgba(0, 230, 118, 0.12);
+            color: #00e676;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+
+        .popup-btn-detail {
+            background: rgba(0, 207, 255, 0.08);
+            color: #00cfff;
+            border: 1px solid rgba(0, 207, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <span class="logo-icon">+</span>
+            TrueMedi
+        </a>
+        <ul class="nav-links">
+            <li><a href="hospitals.html" class="active">Find Hospitals</a></li>
+            <li><a href="ambulance.html">Ambulance</a></li>
+            <li><a href="impact.html">Impact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="admin.html">Admin →</a></li>
+        </ul>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            System Live
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- SPLIT LAYOUT -->
+    <div class="split-layout">
+        <!-- LEFT: Hospital List -->
+        <div class="split-left">
+            <!-- Location Banner -->
+            <div id="locationBanner" class="location-banner">
+                📍 <strong>Requesting your location...</strong> Allow access for nearest hospital sorting.
+            </div>
+
+            <!-- Search -->
+            <div class="search-bar" style="margin-bottom: var(--space-md);">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="hospitalSearch" placeholder="Search by name or area..." autocomplete="off">
+            </div>
+
+            <!-- Filters -->
+            <div class="flex items-center justify-between" style="margin-bottom: var(--space-md);">
+                <div class="filter-chips" id="filterChips">
+                    <button class="chip active" data-filter="all">All</button>
+                    <button class="chip" data-filter="icu">ICU</button>
+                    <button class="chip" data-filter="ventilator">Ventilator</button>
+                    <button class="chip" data-filter="general">General</button>
+                    <button class="chip" data-filter="government">Government</button>
+                    <button class="chip" data-filter="private">Private</button>
+                </div>
+            </div>
+
+            <!-- Sort, Radius & Ticker -->
+            <div class="flex items-center justify-between"
+                style="margin-bottom: var(--space-lg); flex-wrap: wrap; gap: var(--space-sm);">
+                <div style="display: flex; align-items: center; gap: var(--space-md);">
+                    <div class="ticker">
+                        <span class="refresh-dot"></span>
+                        <span>Last updated: <strong id="lastUpdated">14 seconds ago</strong></span>
+                    </div>
+                    <span id="resultsCount" class="text-muted"
+                        style="font-size: 0.75rem; font-family: 'JetBrains Mono', monospace;"></span>
+                </div>
+                <div style="display: flex; gap: var(--space-sm);">
+                    <select id="radiusSelect"
+                        style="background: var(--bg-card); border: 1px solid var(--border-default); color: var(--text-secondary); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                        <option value="2">📍 2 km radius</option>
+                        <option value="5" selected>📍 5 km radius</option>
+                        <option value="10">📍 10 km radius</option>
+                        <option value="15">📍 15 km radius</option>
+                        <option value="20">📍 20 km radius</option>
+                    </select>
+                    <select id="sortSelect"
+                        style="background: var(--bg-card); border: 1px solid var(--border-default); color: var(--text-secondary); padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-family: 'JetBrains Mono', monospace;">
+                        <option value="nearest">📍 Nearest First</option>
+                        <option value="popularity">🔥 Most Popular</option>
+                        <option value="eta">⏱ Sort by ETA</option>
+                        <option value="beds">🛏 Sort by Available Beds</option>
+                        <option value="reliability">✅ Sort by Reliability</option>
+                        <option value="rank">🏆 Ranked (Default)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hospital Cards -->
+            <div id="hospitalList" class="flex flex-col gap-lg">
+                <!-- Cards rendered by JS -->
+            </div>
+        </div>
+
+        <!-- RIGHT: Live Map -->
+        <div class="split-right" style="position: relative;">
+            <div id="hospitalMap"></div>
+            <div class="map-controls">
+                <button class="map-btn" id="centerOnMe" onclick="centerOnUser()">📍 Center on Me</button>
+                <button class="map-btn" id="fitAllBtn" onclick="fitAllHospitals()">🏥 Show All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING CTA (MOBILE) -->
+    <div class="floating-cta">
+        <a href="hospitals.html" class="btn btn-emergency btn-full">🚨 Find Beds Now</a>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/hospitals.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/hospitals.js"></script>
+</body>
+
+</html>

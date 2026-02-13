@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital Detail — TrueMedi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="index.html" class="nav-logo">
+      <span class="logo-icon">+</span>
+      TrueMedi
+    </a>
+    <ul class="nav-links">
+      <li><a href="hospitals.html" class="active">Find Hospitals</a></li>
+      <li><a href="ambulance.html">Ambulance</a></li>
+      <li><a href="impact.html">Impact</a></li>
+      <li><a href="login.html">Login</a></li>
+      <li><a href="admin.html">Admin →</a></li>
+    </ul>
+    <div class="live-indicator">
+      <span class="live-dot"></span>
+      System Live
+    </div>
+    <button class="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div style="margin-top: 64px; padding: var(--space-xl); max-width: 1000px; margin-left: auto; margin-right: auto;">
+
+    <!-- Back link -->
+    <a href="hospitals.html"
+      style="display: inline-flex; align-items: center; gap: 6px; color: var(--text-muted); margin-bottom: var(--space-lg); font-size: 0.9rem;">←
+      Back to Hospital List</a>
+
+    <!-- Hospital Header -->
+    <div id="hospitalHeader" class="card" style="margin-bottom: var(--space-xl); padding: var(--space-xl);">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="overview">Overview</button>
+      <button class="tab" data-tab="beds">Bed Availability</button>
+      <button class="tab" data-tab="directions">Directions</button>
+      <button class="tab" data-tab="history">History</button>
+    </div>
+
+    <!-- Tab: Overview -->
+    <div class="tab-content active" id="tab-overview">
+      <div id="overviewContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Tab: Bed Availability -->
+    <div class="tab-content" id="tab-beds">
+      <div id="bedsContent">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Tab: Directions -->
+    <div class="tab-content" id="tab-directions">
+      <div class="card">
+        <h4 style="margin-bottom: var(--space-lg);">Directions</h4>
+        <div id="mapEmbed"
+          style="width: 100%; height: 300px; border-radius: var(--radius-md); overflow: hidden; margin-bottom: var(--space-lg); border: 1px solid var(--border-default);">
+          <!-- Populated by JS: Google Maps embed -->
+        </div>
+        <a id="mapsLink" href="#" target="_blank" rel="noopener" class="btn btn-red btn-full"
+          style="padding: 16px; font-size: 1.1rem; text-align: center; margin-bottom: var(--space-xl);">
+          📍 Open in Google Maps — Get Directions
+        </a>
+        <div style="margin-top: var(--space-lg);">
+          <h4 style="font-size: 1rem; margin-bottom: var(--space-md);">ETA Breakdown</h4>
+          <div class="flex flex-col gap-sm mono" style="font-size: 0.85rem; color: var(--text-secondary);">
+            <div class="flex justify-between"><span>Current location → Main road</span><span class="text-cyan">1.2
+                min</span></div>
+            <div class="flex justify-between"><span>Main road → Nearest highway</span><span class="text-cyan">2.8
+                min</span></div>
+            <div class="flex justify-between"><span>Highway → Hospital entrance</span><span class="text-cyan">1.5
+                min</span></div>
+            <hr style="border-color: var(--border-default); margin: var(--space-sm) 0;">
+            <div class="flex justify-between"><span><strong>Total Estimated Time</strong></span><span
+                class="text-cyan"><strong id="etaTotal">5.5 min</strong></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: History -->
+    <div class="tab-content" id="tab-history">
+      <div class="card">
+        <h4 style="margin-bottom: var(--space-lg);">Bed Availability — Last 24 Hours</h4>
+        <div class="chart-placeholder" style="min-height: 250px; flex-direction: column; gap: var(--space-md);">
+          <span>📈 Historical Chart</span>
+          <span style="font-size: 0.75rem;">ICU, General, and Ventilator trends over 24h</span>
+          <!-- Simulated mini chart bars -->
+          <div class="flex items-end gap-xs" style="height: 100px; margin-top: var(--space-md);">
+            <div style="width: 8px; height: 30%; background: var(--cyan); border-radius: 2px; opacity: 0.6;">
+            </div>
+            <div style="width: 8px; height: 45%; background: var(--cyan); border-radius: 2px; opacity: 0.7;">
+            </div>
+            <div style="width: 8px; height: 55%; background: var(--cyan); border-radius: 2px; opacity: 0.8;">
+            </div>
+            <div style="width: 8px; height: 70%; background: var(--cyan); border-radius: 2px; opacity: 0.9;">
+            </div>
+            <div style="width: 8px; height: 60%; background: var(--cyan); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 80%; background: var(--cyan); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 90%; background: var(--cyan); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 75%; background: var(--cyan); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 50%; background: var(--green); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 65%; background: var(--green); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 85%; background: var(--green); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 95%; background: var(--green); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 70%; background: var(--green); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 40%; background: var(--amber); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 55%; background: var(--amber); border-radius: 2px;"></div>
+            <div style="width: 8px; height: 35%; background: var(--amber); border-radius: 2px;"></div>
+          </div>
+          <div class="flex gap-lg" style="font-size: 0.7rem;">
+            <span style="color: var(--cyan);">● ICU</span>
+            <span style="color: var(--green);">● General</span>
+            <span style="color: var(--amber);">● Ventilator</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">TrueMedi © 2025 — Built for emergencies. Not for profit.</p>
+      <div class="footer-links">
+        <a href="#">About</a>
+        <a href="#">Contact</a>
+        <a href="admin.html">Admin Portal</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/booking.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // --- Hospital Detail Page Logic ---
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const hospitalId = parseInt(params.get('id')) || 1;
+      const hospital = HOSPITALS.find(h => h.id === hospitalId) || HOSPITALS[0];
+
+      // Header
+      const header = document.getElementById('hospitalHeader');
+      const reliabilityColor = getReliabilityColor(hospital.reliability);
+      header.innerHTML = `
+        <div class="flex items-center justify-between" style="margin-bottom: var(--space-md);">
+          <div class="flex items-center gap-md">
+            <span class="rank-badge ${hospital.tier}" style="font-size: 1rem; padding: 6px 14px;">#${hospital.rank}</span>
+            <div>
+              <h2 style="font-size: 1.5rem; margin-bottom: 2px;">${hospital.name}</h2>
+              <span class="text-secondary">📍 ${hospital.address}</span>
+            </div>
+          </div>
+          <span class="live-tag" style="font-size: 0.85rem;"><span class="dot"></span> LIVE</span>
+        </div>
+        <div class="flex gap-xl" style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--text-secondary);">
+          <span>⏱ ${hospital.eta} min ETA</span>
+          <span>📏 ${hospital.distance} km</span>
+          <span>📞 ${hospital.phone}</span>
+          <span style="color: ${reliabilityColor};">Reliability: ${hospital.reliability}%</span>
+        </div>
+        <div style="margin-top: var(--space-lg);">
+            <button onclick="openBookingModal('${hospital.id}', '${hospital.name.replace(/'/g, "\\'")}')" class="btn btn-red btn-full">Book Admission Now</button>
+        </div>
+      `;
+
+      // Overview Tab
+      const overview = document.getElementById('overviewContent');
+      overview.innerHTML = `
+        <div class="flex gap-lg" style="flex-wrap: wrap;">
+          <div class="card" style="flex: 1; min-width: 280px;">
+            <h4 style="margin-bottom: var(--space-lg);">Contact & Info</h4>
+            <div class="flex flex-col gap-md" style="font-size: 0.9rem; color: var(--text-secondary);">
+              <div><strong class="text-primary">Address:</strong> ${hospital.address}</div>
+              <div><strong class="text-primary">Phone:</strong> <a href="tel:${hospital.phone}">${hospital.phone}</a></div>
+              <div><strong class="text-primary">Type:</strong> ${hospital.type}</div>
+              <div><strong class="text-primary">Emergency Dept:</strong> <span class="text-green">● Active 24/7</span></div>
+            </div>
+          </div>
+          <div class="card" style="flex: 1; min-width: 280px;">
+            <h4 style="margin-bottom: var(--space-lg);">Specializations</h4>
+            <div class="filter-chips">
+              ${hospital.specializations.map(s => `<span class="chip active">${s}</span>`).join('')}
+            </div>
+            <div style="margin-top: var(--space-xl);">
+              <h4 style="font-size: 0.95rem; margin-bottom: var(--space-sm);">Performance</h4>
+              <div class="flex items-center gap-md" style="font-size: 0.9rem;">
+                <span class="tier-badge ${hospital.tier}">${getTierLabel(hospital.tier)}</span>
+                <span class="mono text-secondary">${hospital.reliability}% Reliability</span>
+                <span class="mono text-secondary">🔥 ${hospital.streak}d Streak</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Beds Tab
+      const beds = document.getElementById('bedsContent');
+      const icuStatus = getBedStatus(hospital.beds.icu);
+      const genStatus = getBedStatus(hospital.beds.general);
+      const ventStatus = getBedStatus(hospital.beds.ventilator);
+      const totalBeds = hospital.beds.icu + hospital.beds.general + hospital.beds.ventilator;
+      const maxBeds = 200;
+
+      beds.innerHTML = `
+        <div class="bed-grid" style="grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); margin-bottom: var(--space-xl);">
+          <div class="bed-badge status-${icuStatus}" style="padding: var(--space-xl);">
+            <div class="bed-type" style="font-size: 0.9rem;">ICU</div>
+            <div class="bed-count ${icuStatus}" style="font-size: 3rem;">${hospital.beds.icu}</div>
+            <div class="bed-status-label" style="color: ${getBedStatusColor(icuStatus)}; font-size: 0.8rem;">● ${getBedStatusLabel(hospital.beds.icu)}</div>
+          </div>
+          <div class="bed-badge status-${genStatus}" style="padding: var(--space-xl);">
+            <div class="bed-type" style="font-size: 0.9rem;">General</div>
+            <div class="bed-count ${genStatus}" style="font-size: 3rem;">${hospital.beds.general}</div>
+            <div class="bed-status-label" style="color: ${getBedStatusColor(genStatus)}; font-size: 0.8rem;">● ${getBedStatusLabel(hospital.beds.general)}</div>
+          </div>
+          <div class="bed-badge status-${ventStatus}" style="padding: var(--space-xl);">
+            <div class="bed-type" style="font-size: 0.9rem;">Ventilator</div>
+            <div class="bed-count ${ventStatus}" style="font-size: 3rem;">${hospital.beds.ventilator}</div>
+            <div class="bed-status-label" style="color: ${getBedStatusColor(ventStatus)}; font-size: 0.8rem;">● ${getBedStatusLabel(hospital.beds.ventilator)}</div>
+          </div>
+        </div>
+        <div class="card" style="margin-bottom: var(--space-lg);">
+          <h4 style="margin-bottom: var(--space-md);">Overall Occupancy</h4>
+          <div class="reliability-bar-container" style="height: 12px; margin-bottom: var(--space-sm);">
+            <div class="reliability-bar-fill" style="width: ${Math.min((totalBeds / maxBeds) * 100, 100)}%; background: var(--cyan);"></div>
+          </div>
+          <div class="flex justify-between mono" style="font-size: 0.8rem; color: var(--text-muted);">
+            <span>${totalBeds} beds available</span>
+            <span>Last updated: ${hospital.lastUpdated}</span>
+          </div>
+        </div>
+      `;
+
+      // ETA
+      document.getElementById('etaTotal').textContent = hospital.eta + ' min';
+
+      // Google Maps embed & link
+      document.getElementById('mapEmbed').innerHTML = `<iframe 
+        src="https://www.google.com/maps?q=${hospital.lat},${hospital.lng}&z=15&output=embed" 
+        width="100%" height="100%" style="border:0; filter: invert(0.9) hue-rotate(180deg);" 
+        allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+      document.getElementById('mapsLink').href = hospital.mapUrl;
+
+      // Tab switching
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+          tab.classList.add('active');
+          document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

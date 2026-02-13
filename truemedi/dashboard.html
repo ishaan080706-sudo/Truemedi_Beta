@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — TrueMedi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <span class="logo-icon">+</span>
+            TrueMedi
+        </a>
+        <ul class="nav-links">
+            <li><a href="hospitals.html">Find Hospitals</a></li>
+            <li><a href="ambulance.html">Ambulance</a></li>
+            <li><a href="impact.html">Impact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="admin.html" class="active">Admin →</a></li>
+        </ul>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            System Live
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- DASHBOARD LAYOUT -->
+    <div class="dashboard">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div style="padding: 0 var(--space-lg); margin-bottom: var(--space-xl);">
+                <h4 style="font-size: 0.9rem; margin-bottom: 2px;">Apollo Hospitals</h4>
+                <span class="text-muted" style="font-size: 0.8rem;">Greams Road, Chennai</span>
+            </div>
+
+            <ul class="sidebar-nav">
+                <li><a href="dashboard.html" class="active">📊 Dashboard</a></li>
+                <li><a href="analytics.html">📈 Analytics</a></li>
+            </ul>
+
+            <!-- Performance Mini Card -->
+            <div style="margin-top: auto; padding: var(--space-lg);">
+                <div class="card" style="padding: var(--space-md); font-size: 0.8rem;">
+                    <div class="mono text-muted"
+                        style="margin-bottom: var(--space-sm); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem;">
+                        Your Performance</div>
+                    <div class="flex flex-col gap-sm">
+                        <div class="flex justify-between"><span class="text-secondary">Rank in Chennai</span><span
+                                class="text-cyan mono">#4</span></div>
+                        <div class="flex justify-between"><span class="text-secondary">Weekly Consistency</span><span
+                                class="text-green mono">92%</span></div>
+                        <div class="flex justify-between"><span class="text-secondary">Alert Response</span><span
+                                class="text-green mono">100%</span></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: var(--space-lg);">
+                    <a href="admin.html" class="btn btn-outline btn-sm btn-full" style="font-size: 0.8rem;">Logout</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="top-bar-info">
+                    <h3>Apollo Hospitals — Greams Road</h3>
+                    <span class="text-secondary" style="font-size: 0.85rem;">Hospital Admin Dashboard</span>
+                </div>
+                <div class="top-bar-stats">
+                    <span>Last Update: <strong class="text-green">2 min ago</strong></span>
+                    <span>Reliability: <strong class="text-gold">82</strong></span>
+                    <span>Streak: <strong>14 days</strong> <span class="streak-fire">🔥</span></span>
+                </div>
+            </div>
+
+            <!-- Bed Update Panel -->
+            <div style="margin-bottom: var(--space-xl);">
+                <h3 style="font-size: 1.1rem; margin-bottom: var(--space-lg);">Update Bed Availability</h3>
+
+                <div class="bed-spinners">
+                    <div class="spinner-card" id="icuSpinner">
+                        <div class="spinner-label">ICU Beds</div>
+                        <div class="spinner-controls">
+                            <button class="spinner-btn" onclick="adjustBed('icu', -1)">−</button>
+                            <span class="spinner-value" id="icuValue">12</span>
+                            <button class="spinner-btn" onclick="adjustBed('icu', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="spinner-card" id="generalSpinner">
+                        <div class="spinner-label">General Beds</div>
+                        <div class="spinner-controls">
+                            <button class="spinner-btn" onclick="adjustBed('general', -1)">−</button>
+                            <span class="spinner-value" id="generalValue">80</span>
+                            <button class="spinner-btn" onclick="adjustBed('general', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="spinner-card" id="ventSpinner">
+                        <div class="spinner-label">Ventilator</div>
+                        <div class="spinner-controls">
+                            <button class="spinner-btn" onclick="adjustBed('vent', -1)">−</button>
+                            <span class="spinner-value" id="ventValue">8</span>
+                            <button class="spinner-btn" onclick="adjustBed('vent', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-red btn-full" id="updateBtn" onclick="submitUpdate()"
+                    style="padding: 16px; font-size: 1.1rem;">
+                    ⬆ Update Bed Count
+                </button>
+
+                <div id="updateSuccess"
+                    style="display: none; margin-top: var(--space-md); padding: var(--space-md); background: rgba(0, 230, 118, 0.08); border: 1px solid rgba(0, 230, 118, 0.3); border-radius: var(--radius-md); color: var(--green); font-size: 0.9rem; text-align: center;">
+                    ✅ Updated successfully — reflected live
+                </div>
+            </div>
+
+            <!-- Patient Admissions (Live) -->
+            <div class="card" style="margin-bottom: var(--space-xl); border-color: var(--cyan);">
+                <div class="flex justify-between items-center" style="margin-bottom: var(--space-md);">
+                    <h3 style="font-size: 1.1rem;">Recent Admission Requests</h3>
+                    <span class="live-dot" style="background: var(--cyan);"></span>
+                </div>
+                <div id="admissionsList" style="max-height: 300px; overflow-y: auto;">
+                    <p class="text-muted" style="text-align: center; padding: 20px;">No new requests.</p>
+                </div>
+            </div>
+
+            <!-- Two-Column: Update Log + Gamification -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl);">
+                <!-- Update Log -->
+                <div class="card">
+                    <h4 style="margin-bottom: var(--space-md); font-size: 0.95rem;">Recent Updates</h4>
+                    <div class="update-log" id="updateLog">
+                        <div class="update-log-item"><span>ICU: 12, Gen: 80, Vent: 8</span><span class="text-muted">2
+                                min ago</span></div>
+                        <div class="update-log-item"><span>ICU: 14, Gen: 82, Vent: 8</span><span class="text-muted">32
+                                min ago</span></div>
+                        <div class="update-log-item"><span>ICU: 14, Gen: 85, Vent: 9</span><span class="text-muted">1 hr
+                                ago</span></div>
+                        <div class="update-log-item"><span>ICU: 15, Gen: 85, Vent: 9</span><span class="text-muted">2 hr
+                                ago</span></div>
+                        <div class="update-log-item"><span>ICU: 16, Gen: 88, Vent: 10</span><span class="text-muted">4
+                                hr ago</span></div>
+                    </div>
+                </div>
+
+                <!-- Gamification Panel -->
+                <div class="gamification-panel">
+                    <!-- Reliability Score -->
+                    <div class="card">
+                        <div class="score-ring-container">
+                            <div class="mono text-muted"
+                                style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em;">
+                                Reliability Score</div>
+                            <div class="score-ring">
+                                <svg viewBox="0 0 120 120">
+                                    <circle class="score-ring-bg" cx="60" cy="60" r="50"></circle>
+                                    <circle class="score-ring-fill" cx="60" cy="60" r="50" stroke="var(--platinum)"
+                                        stroke-dasharray="314" stroke-dashoffset="57"></circle>
+                                </svg>
+                                <div class="score-ring-text text-gold">82</div>
+                            </div>
+                            <span class="tier-badge gold">🏅 Gold Tier</span>
+                        </div>
+                    </div>
+
+                    <!-- Streak & Achievements -->
+                    <div class="card">
+                        <div class="flex justify-between items-center" style="margin-bottom: var(--space-lg);">
+                            <span class="text-muted"
+                                style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;">Update
+                                Streak</span>
+                            <div class="streak-display">
+                                <span class="streak-fire">🔥</span>
+                                <span class="mono">14 Days</span>
+                            </div>
+                        </div>
+                        <div class="reliability-bar-container" style="height: 8px; margin-bottom: var(--space-xs);">
+                            <div class="reliability-bar-fill" style="width: 47%; background: var(--amber);"></div>
+                        </div>
+                        <span class="text-muted" style="font-size: 0.75rem;">30-day goal: 47%</span>
+                    </div>
+
+                    <!-- Achievements -->
+                    <div class="card">
+                        <div class="mono text-muted"
+                            style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-md);">
+                            Achievements</div>
+                        <div class="flex flex-col gap-sm">
+                            <div class="achievement-item">✅ <span>7-Day Streak</span></div>
+                            <div class="achievement-item">✅ <span>Zero Reporting Errors</span></div>
+                            <div class="achievement-item locked">🔒 <span>30-Day Accuracy Streak</span></div>
+                            <div class="achievement-item locked">🔒 <span>1000 Emergency Acceptances</span></div>
+                            <div class="achievement-item locked">🔒 <span>Top Trauma Care Unit</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>

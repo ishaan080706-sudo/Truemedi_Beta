@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impact — TrueMedi</title>
+    <meta name="description"
+        content="See how TrueMedi is saving lives in Chennai with real-time hospital bed tracking and emergency routing.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <span class="logo-icon">+</span>
+            TrueMedi
+        </a>
+        <ul class="nav-links">
+            <li><a href="hospitals.html">Find Hospitals</a></li>
+            <li><a href="ambulance.html">Ambulance</a></li>
+            <li><a href="impact.html" class="active">Impact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="admin.html">Admin →</a></li>
+        </ul>
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            System Live
+        </div>
+        <button class="hamburger" aria-label="Toggle menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- IMPACT HERO -->
+    <section class="hero" style="min-height: 60vh;">
+        <div class="hero-bg">
+            <div class="sonar-ring"></div>
+            <div class="sonar-ring"></div>
+            <div class="sonar-ring"></div>
+            <div class="sonar-ring"></div>
+        </div>
+        <div class="hero-content">
+            <p class="text-muted"
+                style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-md);">
+                Emergency Decisions Supported</p>
+            <div class="impact-number scroll-animate" data-count-to="4821" style="margin-bottom: var(--space-lg);">0
+            </div>
+            <p class="hero-subtitle" style="margin-bottom: 0;">Lives impacted through real-time hospital routing and bed
+                availability tracking across Chennai.</p>
+        </div>
+    </section>
+
+    <!-- IMPACT METRICS -->
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <div class="impact-grid" style="margin-bottom: var(--space-3xl);">
+                <div class="impact-card scroll-animate">
+                    <div class="icon">🏥</div>
+                    <div class="value mono" data-count-to="47">0</div>
+                    <div class="label">Hospitals Online</div>
+                </div>
+                <div class="impact-card scroll-animate">
+                    <div class="icon">🛏️</div>
+                    <div class="value mono" data-count-to="3200" data-count-suffix="+">0</div>
+                    <div class="label">Beds Tracked</div>
+                </div>
+                <div class="impact-card scroll-animate">
+                    <div class="icon">🌐</div>
+                    <div class="value mono" data-count-to="1">0</div>
+                    <div class="label">City Live</div>
+                </div>
+                <div class="impact-card scroll-animate">
+                    <div class="icon">⏱️</div>
+                    <div class="value mono" data-count-to="4.2" data-count-suffix=" min">0</div>
+                    <div class="label">Avg Routing Time</div>
+                </div>
+            </div>
+
+            <!-- Impact Highlights -->
+            <div class="section-header">
+                <h2>System Impact This Week</h2>
+            </div>
+            <div
+                style="display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-lg); margin-bottom: var(--space-3xl);">
+                <div class="card text-center" style="padding: var(--space-xl);">
+                    <div style="font-size: 2.5rem; margin-bottom: var(--space-md);">🚑</div>
+                    <div class="mono text-cyan"
+                        style="font-size: 2rem; font-weight: 700; margin-bottom: var(--space-sm);">123</div>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Critical patients successfully routed this week
+                    </p>
+                </div>
+                <div class="card text-center" style="padding: var(--space-xl);">
+                    <div style="font-size: 2.5rem; margin-bottom: var(--space-md);">⚡</div>
+                    <div class="mono text-green"
+                        style="font-size: 2rem; font-weight: 700; margin-bottom: var(--space-sm);">32%</div>
+                    <p class="text-secondary" style="font-size: 0.9rem;">Average routing time reduced compared to last
+                        month</p>
+                </div>
+                <div class="card text-center" style="padding: var(--space-xl);">
+                    <div style="font-size: 2.5rem; margin-bottom: var(--space-md);">📉</div>
+                    <div class="mono text-amber"
+                        style="font-size: 2rem; font-weight: 700; margin-bottom: var(--space-sm);">18%</div>
+                    <p class="text-secondary" style="font-size: 0.9rem;">City ICU overload reduced through smart
+                        distribution</p>
+                </div>
+            </div>
+
+            <!-- City Heatmap Placeholder -->
+            <div class="card" style="margin-bottom: var(--space-3xl);">
+                <h4 style="margin-bottom: var(--space-lg);">Chennai Emergency Density</h4>
+                <div class="chart-placeholder"
+                    style="min-height: 250px; flex-direction: column; gap: var(--space-md); position: relative;">
+                    <div style="position: relative; width: 100%; max-width: 400px; height: 200px;">
+                        <!-- Simulated heatmap dots -->
+                        <div
+                            style="position: absolute; top: 30%; left: 40%; width: 60px; height: 60px; background: radial-gradient(circle, rgba(255,44,44,0.3), transparent); border-radius: 50%;">
+                        </div>
+                        <div
+                            style="position: absolute; top: 50%; left: 25%; width: 40px; height: 40px; background: radial-gradient(circle, rgba(255,184,0,0.3), transparent); border-radius: 50%;">
+                        </div>
+                        <div
+                            style="position: absolute; top: 20%; left: 60%; width: 50px; height: 50px; background: radial-gradient(circle, rgba(0,207,255,0.2), transparent); border-radius: 50%;">
+                        </div>
+                        <div
+                            style="position: absolute; top: 60%; left: 55%; width: 35px; height: 35px; background: radial-gradient(circle, rgba(0,230,118,0.25), transparent); border-radius: 50%;">
+                        </div>
+                        <div
+                            style="position: absolute; top: 40%; left: 70%; width: 45px; height: 45px; background: radial-gradient(circle, rgba(255,44,44,0.2), transparent); border-radius: 50%;">
+                        </div>
+                        <div
+                            style="position: absolute; top: 70%; left: 35%; width: 30px; height: 30px; background: radial-gradient(circle, rgba(0,207,255,0.15), transparent); border-radius: 50%;">
+                        </div>
+                        <span
+                            style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.8rem;">Chennai
+                            Metro Area</span>
+                    </div>
+                    <div class="flex gap-lg" style="font-size: 0.7rem;">
+                        <span style="color: var(--red);">● High Density</span>
+                        <span style="color: var(--amber);">● Medium</span>
+                        <span style="color: var(--cyan);">● Low</span>
+                        <span style="color: var(--green);">● Covered</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Partner CTA -->
+            <div class="cta-section">
+                <h2>Partner With TrueMedi</h2>
+                <p class="text-secondary" style="margin: var(--space-md) auto var(--space-xl); max-width: 550px;">Help
+                    us expand coverage across India. Join the network as a hospital, ambulance service, or government
+                    agency.</p>
+                <div class="flex justify-center gap-md flex-wrap">
+                    <a href="admin.html" class="btn btn-primary">Register Your Hospital</a>
+                    <a href="mailto:contact@truemedi.in" class="btn btn-outline">Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">TrueMedi © 2025 — Built for emergencies. Not for profit.</p>
+            <div class="footer-links">
+                <a href="#">About</a>
+                <a href="#">Contact</a>
+                <a href="admin.html">Admin Portal</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
