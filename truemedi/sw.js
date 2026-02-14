@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truemedi-v2';
+const CACHE_NAME = 'truemedi-v3';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
