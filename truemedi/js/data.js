@@ -575,6 +575,44 @@ HOSPITALS.forEach(h => {
     h.eta = 0;
 });
 
+// ---------- Helper Functions ----------
+function getBedStatus(count) {
+    if (count === 0) return 'critical';
+    if (count <= 5) return 'warning';
+    return 'available';
+}
+
+function getBedStatusColor(status) {
+    switch (status) {
+        case 'critical': return 'var(--red)';
+        case 'warning': return 'var(--amber)';
+        case 'available': return 'var(--green)';
+        default: return 'var(--text-muted)';
+    }
+}
+
+function getBedStatusLabel(count) {
+    if (count === 0) return 'No Beds';
+    if (count <= 5) return 'Low Stock';
+    return 'Available';
+}
+
+function getReliabilityColor(reliability) {
+    if (reliability >= 90) return 'var(--green)';
+    if (reliability >= 75) return 'var(--cyan)';
+    if (reliability >= 60) return 'var(--amber)';
+    return 'var(--red)';
+}
+
+function getTierLabel(tier) {
+    switch (tier) {
+        case 'platinum': return '💎 Platinum';
+        case 'gold': return '🥇 Gold';
+        case 'silver': return '🥈 Silver';
+        default: return tier;
+    }
+}
+
 const LEADERBOARD_COMMUNITY = [
     { rank: 1, name: "Arjun R.", points: 2410, reports: 48, badge: "Guardian" },
     { rank: 2, name: "Priya M.", points: 1890, reports: 37, badge: "Guardian" },

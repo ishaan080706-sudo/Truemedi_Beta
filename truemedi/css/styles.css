@@ -1792,6 +1792,72 @@ h4 {
 }
 
 /* ============================================================
+   UTILITY CLASSES FOR INLINE GRIDS (media query overridable)
+   ============================================================ */
+.grid-3-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.grid-2-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ============================================================
+   MOBILE BOTTOM NAV
+   ============================================================ */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  background: rgba(5, 10, 20, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-default);
+  padding: 6px 0;
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+
+.mobile-bottom-nav-inner {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: color var(--transition-fast);
+  min-width: 56px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+.bottom-nav-item .nav-icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.bottom-nav-item:hover,
+.bottom-nav-item.active {
+  color: var(--cyan);
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 
@@ -1840,10 +1906,24 @@ h4 {
   .login-branding {
     display: none;
   }
+
+  .grid-3-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-2-col {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .main-content {
+    max-height: none;
+  }
 }
 
 /* Mobile */
 @media (max-width: 640px) {
+
+  /* --- Hamburger Menu Fix (JS toggles .active) --- */
   .nav-links {
     display: none;
   }
@@ -1852,36 +1932,118 @@ h4 {
     display: flex;
   }
 
-  .nav-links.open {
+  .nav-links.active {
     display: flex;
     flex-direction: column;
-    position: absolute;
+    position: fixed;
     top: 64px;
     left: 0;
     right: 0;
+    bottom: 0;
     background: rgba(5, 10, 20, 0.98);
-    padding: var(--space-lg);
-    border-bottom: 1px solid var(--border-default);
-    gap: var(--space-md);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: var(--space-xl) var(--space-lg);
+    gap: var(--space-xs);
+    z-index: 999;
+    overflow-y: auto;
+    animation: mobileNavSlide 0.25s ease;
   }
 
+  .nav-links.active li {
+    list-style: none;
+  }
+
+  .nav-links.active a {
+    display: flex;
+    align-items: center;
+    padding: 14px var(--space-md);
+    font-size: 1rem;
+    border-radius: var(--radius-md);
+    transition: background var(--transition-fast);
+  }
+
+  .nav-links.active a:hover,
+  .nav-links.active a.active {
+    background: rgba(0, 207, 255, 0.08);
+  }
+
+  /* Hamburger → X animation */
+  .hamburger.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+  }
+
+  .hamburger.active span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .hamburger.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -5px);
+  }
+
+  @keyframes mobileNavSlide {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* --- Hide live indicator on small screens --- */
+  .live-indicator {
+    display: none;
+  }
+
+  /* --- Mobile Bottom Nav visible --- */
+  .mobile-bottom-nav {
+    display: block;
+  }
+
+  /* Add bottom padding for bottom nav bar on all pages */
+  body {
+    padding-bottom: 70px;
+  }
+
+  /* --- Hero --- */
   .hero-tagline {
     font-size: 2.5rem;
   }
 
-  .features-grid,
-  .steps-grid {
-    grid-template-columns: 1fr;
+  .hero {
+    padding: 80px var(--space-md) var(--space-2xl);
+    min-height: auto;
   }
 
+  .hero-actions {
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  /* --- Stats --- */
+  .stats-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* --- Grids → single column --- */
+  .features-grid,
+  .steps-grid,
   .impact-grid {
     grid-template-columns: 1fr;
   }
 
-  .stats-strip {
+  .grid-3-col,
+  .grid-2-col {
     grid-template-columns: 1fr;
   }
 
+  /* --- Bed spinners & grids --- */
   .bed-spinners {
     grid-template-columns: 1fr;
   }
@@ -1890,30 +2052,186 @@ h4 {
     grid-template-columns: 1fr;
   }
 
+  /* --- Hospital cards --- */
   .hospital-meta {
     flex-direction: column;
     gap: var(--space-sm);
   }
 
+  .hospital-card {
+    padding: var(--space-md);
+  }
+
+  /* --- Top bar (dashboard) --- */
   .top-bar {
     flex-direction: column;
     gap: var(--space-md);
     text-align: center;
+    padding: var(--space-md);
   }
 
   .top-bar-stats {
     flex-direction: column;
     gap: var(--space-sm);
+    font-size: 0.75rem;
   }
 
+  /* --- Tabs (horizontal scroll) --- */
   .tabs {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
   }
 
   .tab {
     white-space: nowrap;
     padding: var(--space-md);
     font-size: 0.85rem;
+    min-height: 44px;
+  }
+
+  /* --- Ambulance page --- */
+  .panic-button-container {
+    padding: var(--space-xl) var(--space-md);
+  }
+
+  .panic-btn {
+    width: 160px;
+    height: 160px;
+    font-size: 1.4rem;
+  }
+
+  .provider-card {
+    flex-direction: column;
+    gap: var(--space-md);
+    text-align: center;
+    padding: var(--space-md);
+  }
+
+  .provider-card .btn {
+    width: 100%;
+  }
+
+  /* --- Hospital detail header --- */
+  .hospital-card-header {
+    flex-direction: column;
+    gap: var(--space-sm);
+    align-items: flex-start;
+  }
+
+  /* --- Login / Admin --- */
+  .login-form-panel {
+    padding: var(--space-xl) var(--space-md);
+  }
+
+  .login-form {
+    max-width: 100%;
+  }
+
+  /* --- CTA Section --- */
+  .cta-section {
+    padding: var(--space-xl) var(--space-md);
+  }
+
+  /* --- MediVault header --- */
+  .vault-header .flex {
+    flex-direction: column;
+    gap: var(--space-md);
+    align-items: flex-start;
+  }
+
+  /* --- Touch-friendly targets --- */
+  .chip {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-sm {
+    min-height: 40px;
+    padding: 10px 16px;
+  }
+
+  .spinner-btn {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4rem;
+  }
+
+  /* --- Filter chips horizontal scroll --- */
+  .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-chips .chip {
+    flex-shrink: 0;
+  }
+
+  /* --- Container padding on mobile --- */
+  .container {
+    padding: 0 var(--space-md);
+  }
+
+  /* --- Section spacing --- */
+  .section {
+    padding: var(--space-2xl) 0;
+  }
+
+  /* --- Footer --- */
+  .footer-links {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  /* --- Floating CTA moves up above bottom nav --- */
+  .floating-cta {
+    display: block;
+    bottom: 80px;
+  }
+
+  /* --- Split layout: left panel full height --- */
+  .split-left {
+    max-height: none;
+    padding: var(--space-md);
+  }
+
+  /* --- Dashboard grid stacking --- */
+  .dashboard .main-content {
+    max-height: none;
+    padding: var(--space-md);
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 380px) {
+  .stats-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .panic-btn {
+    width: 140px;
+    height: 140px;
+    font-size: 1.2rem;
+  }
+
+  .nav-logo {
+    font-size: 1.2rem;
+  }
+
+  .navbar {
+    padding: 0 var(--space-md);
   }
 }
 
@@ -1925,12 +2243,6 @@ h4 {
   left: var(--space-lg);
   right: var(--space-lg);
   z-index: 900;
-}
-
-@media (max-width: 640px) {
-  .floating-cta {
-    display: block;
-  }
 }
 
 /* ---------- Booking Modal ---------- */
